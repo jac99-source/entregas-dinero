@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Control de Entregas Dinero</title>
+<meta name="theme-color" content="#1769AA">
+<meta name="description" content="Control de dineros entregados y consignados">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #F2F6FA; overflow: hidden; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  #carga { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+           background: linear-gradient(160deg, #1769AA, #105487); color: #fff; font-family: Arial, Helvetica, sans-serif; text-align: center; padding: 24px; transition: opacity .3s; }
+  #carga img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  #carga b { font-size: 19px; letter-spacing: .3px; }
+  #carga span { font-size: 15px; opacity: .92; line-height: 1.5; max-width: 340px; }
+  #carga button { margin-top: 6px; min-height: 48px; padding: 0 22px; border-radius: 12px; border: 2px solid #fff; background: transparent; color: #fff; font: 900 15px Arial, sans-serif; display: none; }
+  #carga.listo { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="carga">
+  <img src="icono-192.png" alt="">
+  <b>CONTROL DE ENTREGAS DINERO</b>
+  <span id="msg">Cargando…</span>
+  <button type="button" id="reintentar">REINTENTAR</button>
+</div>
+<iframe id="app" title="Control de Entregas Dinero" allow="camera; microphone; clipboard-read; clipboard-write; web-share; fullscreen"></iframe>
+<script>
+/* =====================================================================
+   PEGA AQUÍ EL ENLACE DE TU APP DE APPS SCRIPT (el que termina en /exec)
+   Deja las comillas simples. Ejemplo:
+   const APP_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+   ===================================================================== */
+const APP_URL = 'PEGA_AQUI_EL_ENLACE_DE_TU_APP';
+
+(function () {
+  const frame = document.getElementById('app'), carga = document.getElementById('carga');
+  const msg = document.getElementById('msg'), btn = document.getElementById('reintentar');
+  function aviso(t, conBoton) { msg.innerHTML = t; btn.style.display = conBoton ? 'block' : 'none'; carga.classList.remove('listo'); }
+  function abrir() {
+    if (!APP_URL || APP_URL.indexOf('PEGA_AQUI') >= 0 || !/^https?:\/\//.test(APP_URL)) {
+      aviso('Falta pegar el enlace de la app.<br>En GitHub abre <b>index.html</b> → ✏ y pega el enlace que termina en <b>/exec</b>.'); return;
+    }
+    if (/\/dev(\?|$)/.test(APP_URL)) { aviso('Ese enlace es de prueba (termina en <b>/dev</b>).<br>Usa el de la implementación, que termina en <b>/exec</b>.'); return; }
+    if (!navigator.onLine) { aviso('Sin conexión a internet.<br>La app se abrirá cuando vuelva la conexión.', true); return; }
+    aviso('Cargando…');
+    frame.onload = function () { carga.classList.add('listo'); };
+    frame.src = APP_URL;
+  }
+  btn.onclick = abrir;
+  window.addEventListener('online', function () { if (!frame.src) abrir(); });
+  abrir();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
